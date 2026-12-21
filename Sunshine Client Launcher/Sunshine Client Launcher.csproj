@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,8 +7,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
-	<ItemGroup>
-		<Resource Include="assets\**" />
-	</ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="assets\**" />
+  </ItemGroup>
+
+  <Target Name="CopyNativeBackend" AfterTargets="Build">
+    <ItemGroup>
+      <NativeBins Include="$(SolutionDir)x64\$(Configuration)\SunshineNative.dll" />
+      <NativeBins Include="$(SolutionDir)external\discord_social_sdk\bin\release\discord_partner_sdk.dll" />
+      <NativeBins Include="$(SolutionDir)external\discord_social_sdk\bin\release\discord_krisp.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NativeBins)" DestinationFolder="$(OutputPath)" />
+  </Target>
+
 </Project>

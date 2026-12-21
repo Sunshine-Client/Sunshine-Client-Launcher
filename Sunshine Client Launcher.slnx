@@ -1,3 +1,8 @@
 <Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Sunshine Client Launcher/internal/SunshineNative/SunshineNative.vcxproj" Id="6b37cd1d-1378-45cc-bd23-f679df48012e" />
   <Project Path="Sunshine Client Launcher/Sunshine Client Launcher.csproj" />
 </Solution>

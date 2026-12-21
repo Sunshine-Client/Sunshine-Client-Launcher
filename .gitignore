@@ -7,6 +7,12 @@ x64/
 x86/
 publish/
 packages/
+external/
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
 *.user
 *.suo
 *.userosscache
