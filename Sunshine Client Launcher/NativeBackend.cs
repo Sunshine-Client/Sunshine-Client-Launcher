@@ -10,6 +10,11 @@ internal static class NativeBackend
     internal static extern void StartDiscordPresence(ulong appId);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void UpdateDiscordPresence(
+        [MarshalAs(UnmanagedType.I1)] bool isMinecraftRunning,
+        [MarshalAs(UnmanagedType.I1)] bool isEmpirecraft);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern void TickDiscordPresence();
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]

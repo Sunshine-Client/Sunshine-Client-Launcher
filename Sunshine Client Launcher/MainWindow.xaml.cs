@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -15,6 +16,9 @@ public partial class MainWindow : Window
     private const string RealmLink = "minecraft://acceptRealmInvite?inviteID=cjvsgtgPV64";
 
     private readonly DispatcherTimer _discordTimer;
+    private readonly DispatcherTimer _presenceTimer;
+    private bool _lastPresenceMinecraftRunning;
+    private bool _lastPresenceEmpirecraft;
 
     public MainWindow()
     {
@@ -29,16 +33,80 @@ public partial class MainWindow : Window
         _discordTimer.Tick += (_, _) => NativeBackend.TickDiscordPresence();
         _discordTimer.Start();
 
+        _presenceTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(3)
+        };
+        _presenceTimer.Tick += (_, _) => UpdateGamePresence();
+        _presenceTimer.Start();
+
         Closed += (_, _) =>
         {
             _discordTimer.Stop();
+            _presenceTimer.Stop();
             NativeBackend.StopDiscordPresence();
         };
     }
 
     private static bool IsGameRunning()
     {
-        return Process.GetProcessesByName("Minecraft.Windows").Length > 0;
+        var processes = Process.GetProcessesByName("Minecraft.Windows");
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+
+        return processes.Length > 0;
+    }
+
+    private static DateTime? GetGameStartedAtUtc()
+    {
+        var processes = Process.GetProcessesByName("Minecraft.Windows");
+        try
+        {
+            foreach (var process in processes)
+            {
+                try
+                {
+                    return process.StartTime.ToUniversalTime();
+                }
+                catch (InvalidOperationException)
+                {
+                    Trace.WriteLine("Minecraft exited before its start time could be read.");
+                }
+                catch (Win32Exception ex)
+                {
+                    Trace.WriteLine($"Could not read Minecraft process start time: {ex.Message}");
+                }
+            }
+        }
+        finally
+        {
+            foreach (var process in processes)
+            {
+                process.Dispose();
+            }
+        }
+
+        return null;
+    }
+
+    private void UpdateGamePresence()
+    {
+        var isMinecraftRunning = IsGameRunning();
+        var gameStartedAtUtc = isMinecraftRunning ? GetGameStartedAtUtc() : null;
+        var isEmpirecraft = gameStartedAtUtc.HasValue
+            && MinecraftRealmDetector.IsEmpirecraftActive(gameStartedAtUtc.Value);
+
+        if (isMinecraftRunning == _lastPresenceMinecraftRunning
+            && isEmpirecraft == _lastPresenceEmpirecraft)
+        {
+            return;
+        }
+
+        _lastPresenceMinecraftRunning = isMinecraftRunning;
+        _lastPresenceEmpirecraft = isEmpirecraft;
+        NativeBackend.UpdateDiscordPresence(isMinecraftRunning, isEmpirecraft);
     }
 
     private async Task<bool> EnsureGameWithModsAsync()
